@@ -1,621 +1,392 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoMoVLA: Bridging Visual Foresight and Motion Guidance for Vision-Language-Action Models</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-    <style>
-        :root {
-            --primary: #0f172a;
-            --accent: #2563eb;
-            --accent-2: #7c3aed;
-            --accent-light: #eff6ff;
-            --bg: #ffffff;
-            --bg-alt: #f8fafc;
-            --text: #1e293b;
-            --text-mid: #475569;
-            --text-light: #64748b;
-            --border: #e2e8f0;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
-            --shadow: 0 8px 30px rgba(0,0,0,0.06);
-            --shadow-lg: 0 20px 60px rgba(0,0,0,0.08);
-            --radius: 12px;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            color: var(--text);
-            line-height: 1.7;
-            background: var(--bg);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 0 40px;
-        }
-
-        /* ===== Hero ===== */
-        .hero {
-            text-align: center;
-            padding: 90px 0 60px;
-            background: radial-gradient(ellipse at 50% 0%, rgba(37,99,235,0.06) 0%, transparent 60%);
-            position: relative;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
-        }
-
-        .hero h1 {
-            font-size: 2.1rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 32px;
-            line-height: 1.4;
-        }
-
-        .hero h1 .highlight {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .authors {
-            margin: 24px auto 10px;
-            font-size: 0.95rem;
-            line-height: 2.2;
-            max-width: 720px;
-        }
-
-        .authors a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        .authors a:hover { text-decoration: underline; }
-
-        .affiliations {
-            color: var(--text-light);
-            font-size: 0.85rem;
-            margin-top: 8px;
-        }
-
-        .author-notes {
-            font-size: 0.8rem;
-            color: var(--text-light);
-            margin-top: 6px;
-        }
-
-        .paper-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 24px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            text-decoration: none;
-            color: #fff;
-            background: var(--accent);
-            border: none;
-            transition: all 0.25s;
-            box-shadow: var(--shadow-sm);
-            margin-top: 16px;
-            margin-right: 12px;
-        }
-
-        .paper-btn:hover {
-            background: var(--accent-2);
-            box-shadow: var(--shadow);
-            transform: translateY(-2px);
-        }
-
-        /* ===== Sections ===== */
-        section {
-            padding: 56px 0;
-        }
-
-        section h2 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        section h2::before {
-            content: '';
-            width: 4px;
-            height: 22px;
-            background: linear-gradient(180deg, var(--accent), var(--accent-2));
-            border-radius: 2px;
-        }
-
-        section h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-mid);
-            margin: 36px 0 14px;
-        }
-
-        section h3:first-of-type {
-            margin-top: 4px;
-        }
-
-        /* ===== Abstract ===== */
-        .abstract-text {
-            font-size: 0.92rem;
-            line-height: 1.9;
-            text-align: justify;
-            color: var(--text-mid);
-            padding: 28px 32px;
-            background: var(--bg-alt);
-            border-radius: var(--radius);
-            border-left: 4px solid;
-            border-image: linear-gradient(180deg, var(--accent), var(--accent-2)) 1;
-        }
-
-        /* ===== Figures ===== */
-        .figure-container {
-            margin: 20px 0 28px;
-            text-align: center;
-        }
-
-        .figure-container img {
-            max-width: 100%;
-            border-radius: var(--radius);
-            transition: transform 0.3s;
-        }
-
-        .figure-container img:hover {
-            transform: scale(1.01);
-        }
-
-        .figure-caption {
-            margin-top: 14px;
-            font-size: 0.85rem;
-            color: var(--text-light);
-            text-align: left;
-            line-height: 1.65;
-        }
-
-        /* ===== Method ===== */
-        .method-cards {
-            display: flex;
-            gap: 16px;
-            margin-top: 28px;
-        }
-
-        .method-card {
-            flex: 1;
-            padding: 26px 20px;
-            background: var(--bg);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            position: relative;
-            transition: all 0.25s;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .method-card:hover {
-            box-shadow: var(--shadow);
-            transform: translateY(-3px);
-        }
-
-        .method-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            border-radius: var(--radius) var(--radius) 0 0;
-        }
-
-        .method-card:nth-child(1)::before { background: #3b82f6; }
-        .method-card:nth-child(2)::before { background: #8b5cf6; }
-        .method-card:nth-child(3)::before { background: #06b6d4; }
-
-        .method-card .card-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 16px;
-            font-size: 1rem;
-        }
-
-        .method-card:nth-child(1) .card-icon { background: #eff6ff; color: #3b82f6; }
-        .method-card:nth-child(2) .card-icon { background: #f5f3ff; color: #8b5cf6; }
-        .method-card:nth-child(3) .card-icon { background: #ecfeff; color: #06b6d4; }
-
-        .method-card h4 {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 10px;
-            white-space: nowrap;
-        }
-
-        .method-card p {
-            font-size: 0.82rem;
-            color: var(--text-light);
-            line-height: 1.65;
-        }
-
-        /* ===== Tables ===== */
-        .table-container {
-            overflow-x: auto;
-            margin: 14px 0 12px;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.82rem;
-        }
-
-        thead { background: var(--primary); color: #fff; }
-
-        th {
-            padding: 11px 12px;
-            font-weight: 600;
-            font-size: 0.79rem;
-            white-space: nowrap;
-            text-align: center;
-            letter-spacing: 0.02em;
-        }
-
-        td {
-            padding: 9px 12px;
-            text-align: center;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-
-        .type-cell {
-            font-weight: 600;
-            font-size: 0.78rem;
-            color: var(--text-mid);
-            text-align: left;
-            background: var(--bg-alt);
-            vertical-align: middle;
-            padding-left: 14px;
-        }
-
-        tbody tr:hover { background: #f1f5f9; }
-
-        tr.group-sep > td { border-top: 2px solid var(--border); }
-
-        tr.ours-row { background: #f0fdf4; }
-        tr.ours-full {
-            background: #dcfce7 !important;
-            font-weight: 600;
-        }
-        tr.ours-full:hover { background: #bbf7d0 !important; }
-
-        .best { font-weight: 700; color: #dc2626; }
-
-        .table-caption {
-            margin: 10px 0 0;
-            font-size: 0.82rem;
-            color: var(--text-light);
-            text-align: center;
-        }
-
-        /* ===== Videos ===== */
-        .video-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            margin-top: 16px;
-        }
-
-        .video-grid-3 {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .video-slot {
-            background: var(--bg-alt);
-            border: 2px dashed var(--border);
-            border-radius: var(--radius);
-            aspect-ratio: 16/9;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-light);
-        }
-
-        .video-slot i { font-size: 1.6rem; margin-bottom: 8px; opacity: 0.4; }
-        .video-slot p { font-size: 0.82rem; }
-
-        /* ===== Footer ===== */
-        footer {
-            text-align: center;
-            padding: 28px 0;
-            color: var(--text-light);
-            font-size: 0.8rem;
-            border-top: 1px solid var(--border);
-            margin-top: 20px;
-        }
-        footer a { color: var(--accent); text-decoration: none; }
-
-        /* ===== Responsive ===== */
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 1.4rem; }
-            .container { padding: 0 20px; }
-            .method-cards { flex-direction: column; }
-            .video-grid-3 { grid-template-columns: repeat(2, 1fr); }
-            .btn-group { flex-direction: column; align-items: center; }
-        }
-
-        @media (max-width: 480px) {
-            .video-grid-3 { grid-template-columns: 1fr; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoMoVLA: Bridging Visual Foresight and Motion Guidance for Vision-Language-Action Models</title>
+  <meta name="description" content="FoMoVLA (AAAI 2027): Bridging Visual Foresight and Motion Guidance for Vision-Language-Action Models.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Google+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
 
-<!-- Hero -->
-<div class="hero">
-    <div class="container">
-        <h1><span class="highlight">FoMoVLA</span>: Bridging Visual Foresight and Motion Guidance for Vision-Language-Action Models</h1>
-
-        <div class="authors">
-            <a href="https://github.com/ailiwei17">Wei Li</a><sup>1*</sup>,
-            <a href="https://peggypeppa.github.io/">Peijin Jia</a><sup>1*</sup>,
-            <a href="https://github.com/may210297">Yuan Ma</a><sup>1*&#8225;</sup>,
-            <a href="https://sprinter1999.github.io/website/">Xuefeng Jiang</a><sup>2</sup>,
-            <a href="https://github.com/Promisery">Titong Jiang</a><sup>3</sup>,
-            <a href="https://ict.cas.cn/sourcedb/cn/jssrck/202504/t20250429_7635508.html">Sheng Sun</a><sup>2</sup>,<br>
-            Yujian Li<sup>1</sup>,
-            Xin Wen<sup>1</sup>,
-            Han Hong<sup>1</sup>,
-            Zhikang Liu<sup>1</sup>,
-            Bailin Li<sup>1</sup>,
-            <a href="https://zhankunliauto.github.io/">Kun Zhan</a><sup>1&dagger;</sup>
-        </div>
-
-        <div class="affiliations">
-            <sup>1</sup> LiAuto &nbsp;&nbsp;
-            <sup>2</sup> Institute of Computing Technology, CAS &nbsp;&nbsp;
-            <sup>3</sup> Tsinghua University
-        </div>
-
-        <div class="author-notes">
-            * Equal contribution &nbsp; &#8225; Project lead &nbsp; &dagger; Corresponding author
-        </div>
-
-        <a href="https://arxiv.org/abs/2607.14739" class="paper-btn">
-            <i class="fas fa-file-pdf"></i> Paper
-        </a>
-        <a href="./" class="paper-btn" style="background: #8b5cf6;">
-            <i class="fas fa-code"></i> Code
-        </a>
+  <!-- Clean Top Academic Navigation -->
+  <nav class="top-nav" aria-label="Section Navigation">
+    <div class="top-nav-inner">
+      <a class="nav-brand" href="#">
+        <span>FoMoVLA</span>
+        <span class="nav-venue">AAAI 2027</span>
+      </a>
+      <div class="nav-links">
+        <a href="#rollouts">Rollout Videos</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#visualizations">Visualizations</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
     </div>
-</div>
+  </nav>
 
-<!-- Abstract -->
-<section>
+  <!-- Publication Hero -->
+  <section class="hero">
     <div class="container">
-        <h2>Abstract</h2>
-        <p class="abstract-text">
-            Vision-Language-Action (VLA) models have achieved impressive results in visuomotor policy learning, yet remain fundamentally reactive, mapping current observations and language to actions without explicit forward prediction of world dynamics. Although existing approaches incorporate future visual prediction, they still face considerable challenges from visual redundancy and the absence of fine-grained motion cues for action. We posit that future scene anticipation and geometric motion tracking are complementary yet inseparable: the former specifies the goal visual state, while the latter provides the continuous motion dynamics toward it. From this perspective, we propose <b>FoMoVLA</b>, a framework that augments VLA representations with explicit spatio-temporal supervision by jointly learning future visual foresight and 2D motion tracking. FoMoVLA introduces compact foresight tokens to encode future visual states, decodes temporal 2D point trajectories to model geometric motion, and couples both through a lightweight future-conditioned cross-attention module that enables mutually reinforced reasoning between anticipated states and point dynamics. Extensive experiments on LIBERO, RoboCasa GR-1 Tabletop, and LIBERO-Plus demonstrate state-of-the-art performance and strong zero-shot generalization.
+      <h1 class="publication-title">
+        FoMoVLA: Bridging Visual Foresight and Motion Guidance for Vision-Language-Action Models
+      </h1>
+      <div class="publication-venue">AAAI 2027</div>
+
+      <div class="publication-authors">
+        <a href="https://github.com/ailiwei17" target="_blank" rel="noopener">Wei Li</a><sup>1*</sup>,
+        <a href="https://peggypeppa.github.io/" target="_blank" rel="noopener">Peijin Jia</a><sup>1*</sup>,
+        <a href="https://github.com/may210297" target="_blank" rel="noopener">Yuan Ma</a><sup>1*&#8225;</sup>,
+        <a href="https://sprinter1999.github.io/website/" target="_blank" rel="noopener">Xuefeng Jiang</a><sup>2</sup>,
+        <a href="https://github.com/Promisery" target="_blank" rel="noopener">Titong Jiang</a><sup>3</sup>,
+        <a href="https://ict.cas.cn/sourcedb/cn/jssrck/202504/t20250429_7635508.html" target="_blank" rel="noopener">Sheng Sun</a><sup>2</sup>,<br>
+        Yujian Li<sup>1</sup>,
+        Xin Wen<sup>1</sup>,
+        Han Hong<sup>1</sup>,
+        Zhikang Liu<sup>1</sup>,
+        Bailin Li<sup>1</sup>,
+        <a href="https://zhankunliauto.github.io/" target="_blank" rel="noopener">Kun Zhan</a><sup>1&dagger;</sup>
+      </div>
+
+      <div class="publication-affiliations">
+        <sup>1</sup>LiAuto &nbsp;&nbsp;&nbsp;
+        <sup>2</sup>Institute of Computing Technology, CAS &nbsp;&nbsp;&nbsp;
+        <sup>3</sup>Tsinghua University
+      </div>
+      <div class="publication-notes">
+        <sup>*</sup>Equal contribution &nbsp;&nbsp;
+        <sup>&#8225;</sup>Project lead &nbsp;&nbsp;
+        <sup>&dagger;</sup>Corresponding author
+      </div>
+
+      <div class="publication-links">
+        <a class="pill-btn" href="https://arxiv.org/pdf/2607.14739" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Paper</span>
+        </a>
+        <a class="pill-btn" href="https://arxiv.org/abs/2607.14739" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>arXiv</span>
+        </a>
+        <a class="pill-btn" id="hero-code-btn" href="https://github.com/may210297/FoMoVLA" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          <span>Code</span>
+        </a>
+        <a class="pill-btn" href="#rollouts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Rollouts</span>
+        </a>
+        <a class="pill-btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser & Key Highlights -->
+  <section class="teaser-section">
+    <div class="container">
+      <div class="teaser-box">
+        <img src="./fig/framework.png" alt="Overview of FoMoVLA Architecture">
+        <div class="tldr-banner">
+          <strong>TL;DR:</strong> <b>FoMoVLA</b> augments Vision-Language-Action (VLA) representations during training by coupling compact <code>&lt;Foresight&gt;</code> feature prediction (<i>where to go</i>) with sparse 2D point tracking (<i>how to move</i>) through a zero-initialized Future-Conditioned Cross-Attention (FCCA) module. All auxiliary branches are discarded at inference, adding <b>zero extra parameters</b> while achieving state-of-the-art manipulation accuracy.
+        </div>
+      </div>
+
+      <div class="highlights-grid">
+        <div class="highlight-card">
+          <div><span class="hl-metric">98.8%</span><span class="hl-badge">+2.3%</span></div>
+          <div class="hl-title">LIBERO Benchmark</div>
+          <div class="hl-desc">Highest 4-suite average across 18 VLA, foresight, and tracking methods (97.6% on Long).</div>
+        </div>
+        <div class="highlight-card">
+          <div><span class="hl-metric">80.5%</span><span class="hl-badge">+6.4%</span></div>
+          <div class="hl-title">LIBERO-Plus Zero-Shot</div>
+          <div class="hl-desc">Evaluated zero-shot across 7 OOD perturbation dimensions (10,030 trials) without extra pretraining.</div>
+        </div>
+        <div class="highlight-card">
+          <div><span class="hl-metric">56.9%</span><span class="hl-badge">+9.1%</span></div>
+          <div class="hl-title">RoboCasa GR-1 Tabletop</div>
+          <div class="hl-desc">24 humanoid manipulation tasks under dynamic egocentric head-camera viewpoints.</div>
+        </div>
+        <div class="highlight-card">
+          <div><span class="hl-metric">+0.0 M</span><span class="hl-badge">+9.4 ms</span></div>
+          <div class="hl-title">Zero-Bloat Inference</div>
+          <div class="hl-desc">All 60.7M auxiliary modules are dropped at test time, keeping the exact 4599.3M base footprint.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rollout Videos (Prominent Robotics Showcase) -->
+  <section class="section section-alt" id="rollouts">
+    <div class="container">
+      <h2 class="section-title">Robot Rollout Videos</h2>
+      <p class="section-subtitle">
+        Closed-loop policy rollouts comparing standard LIBERO tasks with zero-shot LIBERO-Plus perturbations, alongside egocentric humanoid manipulation on RoboCasa GR-1 Tabletop.
+      </p>
+
+      <div class="filter-pills" role="tablist">
+        <button type="button" class="filter-pill active" data-video-suite="libero">
+          LIBERO &amp; LIBERO-Plus Zero-Shot OOD (6 Rollouts)
+        </button>
+        <button type="button" class="filter-pill" data-video-suite="robocasa">
+          RoboCasa GR-1 Humanoid Tabletop (6 Rollouts)
+        </button>
+      </div>
+
+      <div id="video-showcase-body"></div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section" id="abstract">
+    <div class="container-narrow">
+      <h2 class="section-title">Abstract</h2>
+      <div class="prose">
+        <p>
+          Vision-Language-Action (VLA) models have achieved impressive results in visuomotor policy learning, yet remain fundamentally reactive, mapping current observations and language to actions without explicit forward prediction of world dynamics. Existing visual foresight methods predict future visual states but lack explicit motion guidance: they show <i>where</i> to go, but not <i>how</i> to get there. We argue that future feature prediction and sparse point tracking are naturally complementary: the former provides the goal state, while the latter captures the continuous motion path toward it.
         </p>
+        <p>
+          We propose <strong>FoMoVLA</strong>, a framework that augments VLA representations with explicit spatio-temporal supervision by jointly learning future feature foresight and sparse 2D point tracking to enhance the continuous action policy. FoMoVLA introduces compact foresight tokens to decode future feature states, decodes sparse temporal 2D point trajectories to model compact geometric motion, and couples both through a lightweight future-conditioned cross-attention (FCCA) module that enables consistent reasoning between anticipated states and point dynamics. At inference, all auxiliary branches are discarded, incurring zero parameter overhead and negligible latency. Extensive experiments on LIBERO, RoboCasa GR-1 Tabletop, and LIBERO-Plus demonstrate state-of-the-art performance and strong zero-shot generalization.
+        </p>
+      </div>
     </div>
-</section>
+  </section>
 
-<!-- Method -->
-<section>
+  <!-- Method -->
+  <section class="section section-alt" id="method">
     <div class="container">
-        <h2>Method</h2>
-        <div class="figure-container">
-            <img src="./fig/framework.png" alt="FoMoVLA Framework">
-            <p class="figure-caption"><b>Overview of FoMoVLA.</b> Given a current observation and language instruction, the VLM backbone processes image tokens (with text tokens placed first for goal-aware conditioning) alongside K learnable &lt;Foresight&gt; tokens.</p>
-        </div>
+      <h2 class="section-title">Method</h2>
+      <p class="section-subtitle">
+        FoMoVLA injects spatio-temporal structure into a pretrained VLM backbone through three synergistic training-time components while keeping test-time inference lightweight.
+      </p>
 
-        <div class="method-cards">
-            <div class="method-card">
-                <div class="card-icon"><i class="fas fa-route"></i></div>
-                <h4>Motion Tracking</h4>
-                <p>Predicts 2D point trajectories from image token hidden states under the supervision of a frozen point tracker, grounding image features in explicit geometric motion cues.</p>
+      <div class="method-pillars">
+        <div class="pillar-card">
+          <h3>1. Visual Foresight via &lt;Foresight&gt; Tokens</h3>
+          <p>
+            We place instruction tokens before image tokens for goal-aware conditioning and append <i>K</i>=16 learnable <code>&lt;Foresight&gt;</code> tokens with bidirectional self-attention. A 2-layer ViT MAE decoder expands these 16 tokens to reconstruct <i>M</i>=64 future patch features distilled from an EMA vision teacher (&mu;=0.999) via cosine similarity loss.
+          </p>
+        </div>
+        <div class="pillar-card">
+          <h3>2. Patch-Aligned 2D Point Tracking</h3>
+          <p>
+            Each of the <i>N</i>=64 compressed 8&times;8 visual tokens is mapped to its corresponding patch center in image space. Supervised by a frozen CoTracker-v3 teacher across the <i>T</i>-step action chunk, lightweight MLP heads predict normalized 2D displacements, point visibility, and 2nd-order trajectory smoothness.
+          </p>
+        </div>
+        <div class="pillar-card">
+          <h3>3. Future-Conditioned Cross-Attention (FCCA)</h3>
+          <p>
+            Rather than optimizing foresight and tracking as independent losses, an 8-head cross-attention module conditions the 64 spatial image tokens (queries) on the 16 <code>&lt;Foresight&gt;</code> tokens (keys/values) prior to trajectory decoding. Zero-initializing its output projection preserves pretrained VLM representations at the start of training.
+          </p>
+        </div>
+      </div>
+
+      <div class="method-subfigures">
+        <figure class="figure-card" style="margin-bottom:0">
+          <img src="./fig/comparison.png" alt="Architecture Paradigm Comparison">
+          <figcaption class="figcaption">
+            <strong>Paradigm Comparison.</strong> (a) Reactive VLA maps current observations directly to actions. (b) Visual foresight supervises future states without continuous motion cues. (c) FoMoVLA couples visual foresight with motion tracking via FCCA.
+          </figcaption>
+        </figure>
+        <figure class="figure-card" style="margin-bottom:0">
+          <img src="./fig/attention_mask.png" alt="Asymmetric Inter-Modal Attention Mask">
+          <figcaption class="figcaption">
+            <strong>Structured Attention Mask.</strong> Sequence order: <i>Instruction &rarr; Current Image &rarr; Foresight &rarr; Action</i>. Image tokens attend causally to language instructions, while <code>&lt;Foresight&gt;</code> tokens attend bidirectionally among themselves.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quantitative Experiments -->
+  <section class="section" id="experiments">
+    <div class="container">
+      <h2 class="section-title">Experimental Results</h2>
+      <p class="section-subtitle">
+        Evaluated across 40 tasks on LIBERO, 10,030 zero-shot perturbed instances on LIBERO-Plus, and 24 humanoid tabletop tasks on RoboCasa GR-1. Hover over any data point or bar to inspect exact numbers.
+      </p>
+
+      <!-- Experiment 1: LIBERO -->
+      <div class="exp-block">
+        <h3 class="subsection-title">1. Evaluation on LIBERO Benchmark</h3>
+        <div class="chart-card">
+          <div class="chart-legend-bar">
+            <div class="legend-items">
+              <span class="legend-dot"><span class="swatch" style="background:#1d4ed8"></span><b>FoMoVLA (Ours)</b></span>
+              <span class="legend-dot"><span class="swatch" style="border:2px solid #334155;background:#fff"></span>StarVLA-GR00T (Base)</span>
+              <span class="legend-dot"><span class="swatch" style="background:#64748b"></span>Generalist VLA / WAM</span>
+              <span class="legend-dot"><span class="swatch" style="background:#0d9488"></span>Future Prediction</span>
+              <span class="legend-dot"><span class="swatch" style="background:#d97706"></span>Point Tracking</span>
             </div>
-            <div class="method-card">
-                <div class="card-icon"><i class="fas fa-forward"></i></div>
-                <h4>Future Visual Prediction</h4>
-                <p>Compact &lt;Foresight&gt; tokens predict the visual representation of the future observation via an MAE decoder, providing holistic scene-level anticipation of the goal state.</p>
+            <span style="color:#6b7280">Hover points for 4-suite breakdown</span>
+          </div>
+          <div class="chart-shell" id="libero-chart"></div>
+        </div>
+
+        <details class="paper-table">
+          <summary>
+            <span>View Full LIBERO Benchmark Table (Spatial, Object, Goal, Long, Avg.)</span>
+            <span style="color:#6b7280;font-weight:500">Show / Hide</span>
+          </summary>
+          <div class="table-wrap">
+            <table class="academic-table">
+              <thead>
+                <tr><th>Type</th><th>Method</th><th>Spatial</th><th>Object</th><th>Goal</th><th>Long</th><th>Avg.</th></tr>
+              </thead>
+              <tbody id="libero-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <!-- Experiment 2: LIBERO-Plus -->
+      <div class="exp-block">
+        <h3 class="subsection-title">2. Zero-Shot Out-of-Distribution Robustness on LIBERO-Plus</h3>
+        <div class="chart-card">
+          <div class="chart-shell" id="liberoplus-chart"></div>
+        </div>
+
+        <details class="paper-table">
+          <summary>
+            <span>View Full LIBERO-Plus Zero-Shot Table Across All 7 Perturbation Axes</span>
+            <span style="color:#6b7280;font-weight:500">Show / Hide</span>
+          </summary>
+          <div class="table-wrap">
+            <table class="academic-table">
+              <thead>
+                <tr><th>Method</th><th>Extra Pretrain</th><th>Camera</th><th>Robot</th><th>Language</th><th>Light</th><th>Background</th><th>Noise</th><th>Layout</th><th>Total</th></tr>
+              </thead>
+              <tbody id="liberoplus-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <!-- Experiment 3: RoboCasa & FCCA Tracking + Policy Scalability -->
+      <div class="exp-block">
+        <h3 class="subsection-title">3. RoboCasa GR-1 Tabletop, Point Tracking Accuracy &amp; Cross-Backbone Generalization</h3>
+        <div class="chart-card">
+          <div class="chart-legend-bar">
+            <div class="legend-items">
+              <span class="legend-dot"><span class="swatch-sq" style="background:#1d4ed8"></span><b>FoMoVLA / With FCCA</b></span>
+              <span class="legend-dot"><span class="swatch-sq" style="background:#475569"></span>StarVLA-GR00T Base</span>
+              <span class="legend-dot"><span class="swatch-sq" style="background:#cbd5e1"></span>Baselines / Without FCCA</span>
             </div>
-            <div class="method-card">
-                <div class="card-icon"><i class="fas fa-arrows-turn-to-dots"></i></div>
-                <h4>Future-Conditioned Point Tracking</h4>
-                <p>A lightweight FCCA module couples foresight with motion by conditioning point tracking on the predicted future, enabling mutual reinforcement between the two objectives.</p>
+          </div>
+          <div class="chart-shell" id="robocasa-chart"></div>
+
+          <div class="efficiency-strip">
+            <div class="eff-item">
+              <strong>StarVLA-&pi; + FoMoVLA: 97.9% (+2.2%)</strong>
+              <span>Boosts LIBERO-Long from 88.4% to 96.6% (+8.2%) on layerwise flow-matching.</span>
             </div>
+            <div class="eff-item">
+              <strong>StarVLA-OFT + FoMoVLA: 98.0% (+1.4%)</strong>
+              <span>Improves parallel MLP action regression across all 4 LIBERO task suites.</span>
+            </div>
+            <div class="eff-item">
+              <strong>Inference Cost (Single H20 GPU)</strong>
+              <span>4599.3M deployed params (+0.0M), 94.3 &rarr; 103.7 ms latency, 9.3 &rarr; 9.4 GB VRAM.</span>
+            </div>
+          </div>
         </div>
-    </div>
-</section>
 
-<!-- Results -->
-<section>
-    <div class="container">
-        <h2>Results</h2>
-
-        <h3>LIBERO Benchmark</h3>
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr><th style="text-align:left;padding-left:14px">Type</th><th>Method</th><th>Spatial</th><th>Object</th><th>Goal</th><th>Long</th><th>Avg.</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td rowspan="8" class="type-cell">VLA / WAM</td><td>GR00T-N1.5</td><td>92.0</td><td>92.0</td><td>86.0</td><td>76.0</td><td>86.5</td></tr>
-                    <tr><td>&pi;<sub>0</sub></td><td>96.8</td><td>98.8</td><td>95.8</td><td>85.2</td><td>94.1</td></tr>
-                    <tr><td>X-VLA</td><td>98.2</td><td>98.6</td><td>97.8</td><td>97.6</td><td>98.1</td></tr>
-                    <tr><td>LangForce</td><td>99.2</td><td>99.6</td><td>99.4</td><td>95.2</td><td>98.4</td></tr>
-                    <tr><td>Fast-WAM</td><td>98.2</td><td class="best">100.0</td><td>97.0</td><td>95.2</td><td>97.6</td></tr>
-                    <tr><td>LingBot-VA</td><td>98.5</td><td>99.6</td><td>97.2</td><td>98.5</td><td>98.5</td></tr>
-                    <tr><td>Cosmos Policy</td><td>98.1</td><td class="best">100.0</td><td>98.2</td><td>97.6</td><td>98.5</td></tr>
-                    <tr><td>Spatial Forcing</td><td class="best">99.4</td><td>99.6</td><td>98.8</td><td>96.0</td><td>98.5</td></tr>
-                    <tr class="group-sep"><td rowspan="5" class="type-cell">Future Prediction</td><td>WorldVLA</td><td>87.6</td><td>96.2</td><td>83.4</td><td>60.0</td><td>81.8</td></tr>
-                    <tr><td>DreamVLA</td><td>97.5</td><td>94.0</td><td>89.5</td><td>89.5</td><td>92.6</td></tr>
-                    <tr><td>UniVLA</td><td>96.5</td><td>96.8</td><td>95.6</td><td>92.0</td><td>95.2</td></tr>
-                    <tr><td>LaRA-VLA</td><td>96.4</td><td>99.8</td><td>98.6</td><td>96.6</td><td>97.9</td></tr>
-                    <tr><td>HiF-VLA</td><td>98.8</td><td>99.4</td><td>97.4</td><td>96.4</td><td>98.0</td></tr>
-                    <tr class="group-sep"><td rowspan="3" class="type-cell">Point Tracking</td><td>FlowVLA</td><td>93.2</td><td>95.0</td><td>91.6</td><td>72.6</td><td>88.1</td></tr>
-                    <tr><td>GeoPredict</td><td>98.0</td><td>98.2</td><td>95.7</td><td>94.0</td><td>96.5</td></tr>
-                    <tr><td>JOPAT</td><td>97.2</td><td>98.9</td><td>98.4</td><td>96.4</td><td>97.8</td></tr>
-                    <tr class="group-sep ours-row"><td rowspan="5" class="type-cell">Ours</td><td>Baseline</td><td>97.8</td><td>98.8</td><td>97.4</td><td>92.0</td><td>96.5</td></tr>
-                    <tr class="ours-row"><td>+ Future Prediction</td><td>99.0</td><td>99.4</td><td>97.2</td><td>94.4</td><td>97.5</td></tr>
-                    <tr class="ours-row"><td>+ Tracking</td><td>98.6</td><td>99.2</td><td>99.0</td><td>94.4</td><td>97.8</td></tr>
-                    <tr class="ours-row"><td>+ Future + Tracking</td><td>98.8</td><td>99.4</td><td>99.2</td><td>95.8</td><td>98.3</td></tr>
-                    <tr class="ours-full"><td>+ Future + Tracking + FCCA</td><td>98.4</td><td>99.6</td><td class="best">99.4</td><td class="best">97.6</td><td class="best">98.8</td></tr>
-                </tbody>
+        <details class="paper-table">
+          <summary>
+            <span>View All 24 RoboCasa GR-1 Tabletop Per-Task Success Rates</span>
+            <span style="color:#6b7280;font-weight:500">Show / Hide</span>
+          </summary>
+          <div class="table-wrap">
+            <table class="academic-table">
+              <thead>
+                <tr><th colspan="2">RoboCasa GR-1 Task (50 Rollouts / Task)</th><th>StarVLA-GR00T (Base)</th><th>FoMoVLA (Ours)</th><th>Gain</th></tr>
+              </thead>
+              <tbody id="robocasa-tbody"></tbody>
             </table>
-        </div>
-        <p class="table-caption">LIBERO evaluation results. The full model achieves the highest average success rate across all 4 task suites.</p>
-
-        <h3>Zero-Shot OOD Robustness (LIBERO-Plus)</h3>
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr><th>Method</th><th>Pretrain</th><th>Camera</th><th>Robot</th><th>Lang.</th><th>Light</th><th>BG</th><th>Noise</th><th>Layout</th><th>Total</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>&pi;<sub>0</sub></td><td>&#10003;</td><td>13.8</td><td>6.0</td><td>58.8</td><td>85.0</td><td>81.4</td><td>79.0</td><td>68.9</td><td>53.6</td></tr>
-                    <tr><td>VLA-JEPA</td><td>&#10003;</td><td>63.3</td><td>67.1</td><td>85.4</td><td>95.6</td><td>93.6</td><td>66.3</td><td>85.1</td><td>79.5</td></tr>
-                    <tr><td>Abot-M0</td><td>&#10003;</td><td>60.4</td><td>67.9</td><td>86.4</td><td>96.2</td><td>91.6</td><td>86.4</td><td>82.6</td><td>80.5</td></tr>
-                    <tr class="group-sep"><td>OpenVLA</td><td>&#10007;</td><td>0.8</td><td>3.5</td><td>23.0</td><td>8.1</td><td>34.8</td><td>15.2</td><td>28.5</td><td>15.6</td></tr>
-                    <tr><td>WorldVLA</td><td>&#10007;</td><td>0.1</td><td>27.9</td><td>41.6</td><td>43.7</td><td>17.1</td><td>10.9</td><td>38.0</td><td>25.0</td></tr>
-                    <tr><td>UniVLA</td><td>&#10007;</td><td>1.8</td><td>46.2</td><td>69.6</td><td>69.0</td><td>81.0</td><td>21.2</td><td>31.9</td><td>42.9</td></tr>
-                    <tr><td>DreamVLA</td><td>&#10007;</td><td>26.2</td><td>17.6</td><td>67.0</td><td>77.5</td><td>71.5</td><td>53.6</td><td>43.5</td><td>48.9</td></tr>
-                    <tr><td>Cosmos Policy</td><td>&#10007;</td><td>69.6</td><td>51.0</td><td>89.6</td><td>97.7</td><td>85.7</td><td>87.3</td><td>83.7</td><td>79.7</td></tr>
-                    <tr><td>StarVLA</td><td>&#10007;</td><td>52.5</td><td>49.8</td><td>88.5</td><td>95.7</td><td>95.7</td><td>73.0</td><td>76.9</td><td>74.1</td></tr>
-                    <tr><td>Qwen-RobotManip</td><td>&#10007;</td><td class="best">70.4</td><td>44.9</td><td>88.1</td><td class="best">95.8</td><td>95.5</td><td class="best">84.4</td><td>79.1</td><td>78.3</td></tr>
-                    <tr class="ours-full"><td>FoMoVLA (Ours)</td><td>&#10007;</td><td>64.0</td><td class="best">62.2</td><td class="best">94.0</td><td>94.1</td><td class="best">96.2</td><td>82.2</td><td class="best">79.6</td><td class="best">80.5</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <p class="table-caption">Out-of-distribution robustness on LIBERO-Plus (%). All methods evaluated zero-shot without fine-tuning.</p>
-
-        <h3>RoboCasa GR-1 Tabletop</h3>
-        <div class="table-container" style="max-width:420px;margin-left:auto;margin-right:auto;">
-            <table>
-                <thead>
-                    <tr><th>Method</th><th>Avg. (%)</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>&pi;<sub>0.5</sub></td><td>37.0</td></tr>
-                    <tr><td>StarVLA-FAST</td><td>39.0</td></tr>
-                    <tr><td>StarVLA-&pi;</td><td>43.9</td></tr>
-                    <tr><td>StarVLA-GR00T</td><td>47.8</td></tr>
-                    <tr><td>GR00T-N1.6</td><td>47.6</td></tr>
-                    <tr><td>StarVLA-OFT</td><td>48.8</td></tr>
-                    <tr class="ours-full"><td>FoMoVLA (Ours)</td><td class="best">56.9</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <p class="table-caption">Average success rate on RoboCasa GR-1 Tabletop (24 tasks, 50 rollouts/task).</p>
+          </div>
+        </details>
+      </div>
     </div>
-</section>
+  </section>
 
-<!-- Visualization -->
-<section>
+  <!-- Qualitative Visualizations -->
+  <section class="section section-alt" id="visualizations">
     <div class="container">
-        <h2>Visualization</h2>
+      <h2 class="section-title">Qualitative Analysis</h2>
+      <p class="section-subtitle">
+        Visualizing reconstructed future PCA features, 2D point trajectories, and object-centric change heatmaps across static third-person and dynamic egocentric cameras.
+      </p>
 
-        <h3>Qualitative Results on LIBERO</h3>
-        <div class="figure-container">
-            <img src="./fig/vis.png" alt="Qualitative Results">
-            <p class="figure-caption"><b>Qualitative results of FoMoVLA.</b> FoMoVLA effectively learns future features and point tracking.</p>
-        </div>
+      <figure class="figure-card">
+        <img src="./fig/vis.png" alt="Qualitative Results on LIBERO">
+        <figcaption class="figcaption">
+          <strong>Qualitative Predictions on LIBERO.</strong> FoMoVLA accurately reconstructs ground-truth future visual features via the 16-token bottleneck and predicts coherent 2D point trajectories. The per-patch cosine-distance change heatmap concentrates on the manipulated object and end-effector path while suppressing static background.
+        </figcaption>
+      </figure>
 
-        <h3>Effect of FCCA</h3>
-        <div class="figure-container">
-            <img src="./fig/fcca.png" alt="Effect of FCCA">
-            <p class="figure-caption"><b>Effect of FCCA on point tracking.</b> Conditioning point tracking on visual foresight yields trajectories aligned with action dynamics.</p>
-        </div>
+      <figure class="figure-card">
+        <img src="./fig/robocasa.png" alt="Qualitative Results on RoboCasa GR-1 Tabletop">
+        <figcaption class="figcaption">
+          <strong>Egocentric Predictions on RoboCasa GR-1 Tabletop.</strong> Under continuous head-camera viewpoint shifts induced by humanoid upper-body motion, FoMoVLA disentangles global ego-motion from local arm-object manipulation trajectories.
+        </figcaption>
+      </figure>
+
+      <figure class="figure-card" style="margin-bottom:0">
+        <img src="./fig/fcca.png" alt="Effect of FCCA on Point Tracking">
+        <figcaption class="figcaption">
+          <strong>Effect of FCCA on Trajectory Alignment.</strong> Without future-state conditioning, predicted point displacements drift from actual task kinematics; conditioning spatial tokens on <code>&lt;Foresight&gt;</code> via FCCA yields trajectories closely aligned with ground-truth motion.
+        </figcaption>
+      </figure>
     </div>
-</section>
+  </section>
 
-<!-- Demo Videos -->
-<section>
+  <!-- BibTeX & Acknowledgements -->
+  <section class="section" id="bibtex">
+    <div class="container-narrow">
+      <h2 class="section-title">BibTeX</h2>
+      <div class="bibtex-card">
+        <button type="button" class="copy-btn" id="copy-bibtex-btn">Copy</button>
+        <pre class="bibtex-pre"><code id="bibtex-code"></code></pre>
+      </div>
+
+      <p class="ack-text">
+        <strong>Acknowledgements:</strong> FoMoVLA is built upon the open-source <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA</a> codebase. We sincerely thank the StarVLA authors, as well as the teams behind <a href="https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct" target="_blank" rel="noopener">Qwen3-VL</a>, <a href="https://github.com/facebookresearch/co-tracker" target="_blank" rel="noopener">CoTracker-v3</a>, Isaac-GR00T, LIBERO, LIBERO-Plus, and RoboCasa for releasing their models and benchmarks.
+      </p>
+    </div>
+  </section>
+
+  <footer class="site-footer">
     <div class="container">
-        <h2>Demo Videos</h2>
-
-        <h3>LIBERO & LIBERO-Plus</h3>
-        <div class="video-grid video-grid-3">
-            <!-- Replace with: <video src="videos/xxx.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video> -->
-            <video src="./videos/libero/rollout_open_the_middle_drawer_of_the_cabinet_episode0_success.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/libero/rollout_pick_up_the_alphabet_soup_and_place_it_in_the_basket_episode0_success.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/libero/rollout_pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate_episode0_success.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/libero_plus/rollout_open_the_middle_drawer_of_the_cabinet_add_10_episode0_success.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/libero_plus/rollout_pick_up_the_alphabet_soup_and_place_it_in_the_basket_add_10_episode0_success.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/libero_plus/rollout_pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate_add_10_episode0_success.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-        </div>
-
-        <h3>RoboCasa GR-1 Tabletop</h3>
-        <div class="video-grid video-grid-3">
-            <video src="./videos/robocasa/PnPBottleToCabinetClose_GR1ArmsAndWaistFourierHands/333205e8-18e2-4f62-bca7-e4a713e29be7_success1.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/robocasa/PnPMilkToMicrowaveClose_GR1ArmsAndWaistFourierHands/02a6122e-a639-4b2e-ad25-6d3a3477570a_success1.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/robocasa/PosttrainPnPNovelFromCuttingboardToBasketSplitA/0582e77a-f26b-4961-ab9d-fdadc513a41c_success1.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/robocasa/PosttrainPnPNovelFromCuttingboardToTieredbasketSplitA/0a9dfad4-7855-4764-b9c7-d59b3ea7498f_success1.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/robocasa/PosttrainPnPNovelFromTrayToPotSplitA/45a4a3aa-98e0-4106-b1b9-c224b6451a11_success1.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-            <video src="./videos/robocasa/PosttrainPnPNovelFromTrayToTieredbasketSplitA/36c44df8-c649-457a-bede-4a1230b6af01_success1.mp4" autoplay loop muted playsinline style="width:100%;border-radius:10px;"></video>
-        </div>
+      <p>FoMoVLA &middot; AAAI 2027 &middot; Page design inspired by <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a> and <a href="https://openvla.github.io/" target="_blank" rel="noopener">OpenVLA</a>.</p>
     </div>
-</section>
+  </footer>
 
-<!-- BibTeX -->
-<section>
-    <div class="container">
-        <h2>Citation</h2>
-        <div style="position: relative; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px 28px; margin-top: 14px;">
-            <button onclick="copyBibtex()" style="position: absolute; top: 12px; right: 12px; background: #0f172a; color: white; border: none; border-radius: 6px; padding: 5px 12px; font-size: 0.75rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'"><i class="fas fa-copy"></i> Copy</button>
-            <pre style="font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 0.8rem; line-height: 1.65; white-space: pre; margin: 0; overflow-x: auto; color: #1e293b;"><code id="bibtex-text">@misc{li2026fomovlabridgingvisualforesight,
-      title={FoMoVLA: Bridging Visual Foresight and Motion Guidance for Vision-Language-Action Models},
-      author={Wei Li and Peijin Jia and Yuan Ma and Xuefeng Jiang and Titong Jiang and Sheng Sun and Yujian Li and Xin Wen and Han Hong and Zhikang Liu and Bailin Li and Kun Zhan},
-      year={2026},
-      eprint={2607.14739},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2607.14739}
-}</code></pre>
-        </div>
-    </div>
-</section>
+  <div class="svg-tooltip" id="svg-tooltip" role="tooltip"></div>
 
-<footer>
-    <div class="container">
-        <p>FoMoVLA &copy; 2027 | LiAuto</p>
-        <p style="margin-top:4px;">Template inspired by <a href="https://nerfies.github.io">Nerfies</a></p>
-    </div>
-</footer>
-<script>
-function copyBibtex() {
-    const bibtex = document.getElementById('bibtex-text').innerText;
-    navigator.clipboard.writeText(bibtex).then(() => {
-        const btn = event.target.closest('button');
-        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-        setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy"></i> Copy'; }, 2000);
-    });
-}
-</script>
-
+  <script src="./assets/data.js"></script>
+  <script src="./assets/app.js"></script>
 </body>
 </html>
